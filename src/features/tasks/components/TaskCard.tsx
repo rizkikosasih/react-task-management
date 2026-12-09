@@ -27,14 +27,27 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
 
   const assigneeName = typeof task.assigned_to === 'object' ? task.assigned_to?.name : null
 
+  function handleKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!onClick || e.target !== e.currentTarget) {
+      return
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      onClick(task)
+    }
+  }
+
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`bg-surface rounded-lg border border-border p-4 shadow-2xs hover:shadow-sm transition-all space-y-3 cursor-pointer ${
+      tabIndex={onClick ? 0 : undefined}
+      aria-label={onClick ? `Buka rincian tugas ${task.title}` : undefined}
+      className={`bg-surface rounded-lg border border-border p-4 shadow-2xs hover:shadow-sm transition-all space-y-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
         isDragging ? 'opacity-40 ring-2 ring-primary ring-offset-2' : ''
       }`}
       onClick={() => onClick?.(task)}
+      onKeyDown={handleKeyDown}
     >
       <div className="flex items-start justify-between gap-2">
         <h4 className="font-medium text-foreground text-sm leading-snug line-clamp-2">
@@ -43,12 +56,13 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
         {!isDone && (
           <button
             type="button"
-            className="cursor-grab text-foreground-muted hover:text-foreground p-0.5 rounded touch-none"
+            aria-label={`Pindahkan tugas ${task.title}`}
+            className="cursor-grab text-foreground-muted hover:text-foreground p-0.5 rounded touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
             {...attributes}
             {...listeners}
             onClick={(e) => e.stopPropagation()}
           >
-            <GripVertical className="w-4 h-4" />
+            <GripVertical className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
@@ -63,7 +77,7 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
         <div className="flex items-center gap-2">
           {assigneeName ? (
             <div className="flex items-center gap-1 text-foreground font-medium">
-              <User className="w-3.5 h-3.5 text-primary-accent" />
+              <User className="w-3.5 h-3.5 text-primary-accent" aria-hidden="true" />
               <span>{assigneeName}</span>
             </div>
           ) : (
@@ -74,7 +88,7 @@ export function TaskCard({ task, onClick }: TaskCardProps) {
         <div className="flex items-center gap-2">
           {task.due_date && (
             <div className="flex items-center gap-1 text-foreground-muted">
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{task.due_date}</span>
             </div>
           )}

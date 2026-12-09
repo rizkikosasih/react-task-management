@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -32,6 +32,8 @@ export function TaskModal({
   onSubmit,
   isLoading = false,
 }: TaskModalProps) {
+  const descriptionId = useId()
+
   const {
     register,
     handleSubmit,
@@ -83,7 +85,7 @@ export function TaskModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={task ? 'Edit Rincian Tugas' : 'Tambah Tugas Baru'}
+      title={task ? 'Ubah Rincian Tugas' : 'Tambah Tugas Baru'}
     >
       <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-4">
         <Input
@@ -94,13 +96,14 @@ export function TaskModal({
         />
 
         <div className="space-y-1.5">
-          <label className="block text-sm font-medium text-slate-700">
+          <label htmlFor={descriptionId} className="block text-sm font-medium text-foreground">
             Deskripsi Pekerjaan (Opsional)
           </label>
           <textarea
+            id={descriptionId}
             rows={3}
-            className="w-full px-3.5 py-2 text-sm rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm placeholder:text-slate-400"
-            placeholder="Instruksi detail penugasan..."
+            className="w-full px-3.5 py-2 text-sm rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-sm placeholder:text-foreground-muted"
+            placeholder="Instruksi rinci penugasan..."
             {...register('description')}
           />
         </div>

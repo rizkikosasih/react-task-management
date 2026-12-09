@@ -54,7 +54,7 @@ function ProjectDetailPage() {
           setErrorMessage(
             err instanceof Error
               ? err.message
-              : 'Gagal memperbarui status tugas. Perubahan dibatalkan oleh proteksi konkurensi.'
+              : 'Gagal mengubah status tugas karena data baru saja diperbarui pengguna lain.'
           )
         },
       }

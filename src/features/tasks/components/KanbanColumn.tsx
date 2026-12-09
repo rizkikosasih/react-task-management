@@ -58,10 +58,11 @@ export function KanbanColumn({
           <button
             type="button"
             onClick={() => onAddTask(id)}
-            className="p-1 rounded-md text-foreground-muted hover:text-primary hover:bg-surface transition-colors"
+            className="p-1 rounded-md text-foreground-muted hover:text-primary hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             title="Tambah Tugas"
+            aria-label={`Tambah tugas di kolom ${title}`}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>

@@ -33,7 +33,7 @@ export function CommentList({ comments, onDelete, isDeleting = false }: CommentL
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 font-medium text-foreground">
                 <div className="w-5 h-5 rounded-full bg-surface text-primary-accent border border-border flex items-center justify-center text-[10px]">
-                  <User className="w-3 h-3" />
+                  <User className="w-3 h-3" aria-hidden="true" />
                 </div>
                 <span>{authorName}</span>
                 {comment.created_at && (
@@ -46,10 +46,11 @@ export function CommentList({ comments, onDelete, isDeleting = false }: CommentL
                   type="button"
                   onClick={() => onDelete(comment.id)}
                   disabled={isDeleting}
-                  className="text-foreground-muted hover:text-rose-500 transition-colors p-1 rounded"
+                  className="text-foreground-muted hover:text-rose-500 transition-colors p-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                   title="Hapus Komentar"
+                  aria-label="Hapus komentar"
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
               )}
             </div>

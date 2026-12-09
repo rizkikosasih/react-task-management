@@ -15,10 +15,16 @@ export interface TaskDetailModalProps {
 }
 
 const STATUS_OPTIONS: { id: TaskStatus; label: string }[] = [
-  { id: 'todo', label: 'Todo' },
-  { id: 'in_progress', label: 'In Progress' },
-  { id: 'done', label: 'Done' },
+  { id: 'todo', label: 'Perlu Dikerjakan' },
+  { id: 'in_progress', label: 'Sedang Berjalan' },
+  { id: 'done', label: 'Selesai' },
 ]
+
+const STATUS_LABELS: Record<TaskStatus, string> = {
+  todo: 'Perlu Dikerjakan',
+  in_progress: 'Sedang Berjalan',
+  done: 'Selesai',
+}
 
 export function TaskDetailModal({
   task,
@@ -34,16 +40,17 @@ export function TaskDetailModal({
 
   const comments = commentsQuery.data?.data || []
   const assigneeName = typeof task.assigned_to === 'object' ? task.assigned_to?.name : null
+  const isDone = task.status === 'done'
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Rincian Tugas & Linimasa Diskusi">
+    <Modal isOpen={isOpen} onClose={onClose} title="Rincian Tugas & Diskusi">
       <div className="space-y-6">
         <div className="space-y-3 pb-4 border-b border-border-subtle">
           <div className="flex items-center justify-between gap-3">
-            <Badge variant={task.status}>{task.status.replace('_', ' ')}</Badge>
+            <Badge variant={task.status}>{STATUS_LABELS[task.status]}</Badge>
             {task.due_date && (
               <div className="flex items-center gap-1.5 text-xs text-foreground-muted">
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Tenggat: {task.due_date}</span>
               </div>
             )}
@@ -56,7 +63,7 @@ export function TaskDetailModal({
           </p>
 
           <div className="flex items-center gap-2 pt-1 text-xs text-foreground-muted">
-            <User className="w-3.5 h-3.5 text-primary-accent" />
+            <User className="w-3.5 h-3.5 text-primary-accent" aria-hidden="true" />
             <span>Penerima Tugas: </span>
             <span className="font-medium text-foreground">
               {assigneeName || 'Belum ditugaskan'}
@@ -73,12 +80,12 @@ export function TaskDetailModal({
                     <button
                       key={opt.id}
                       type="button"
-                      disabled={isActive || isUpdatingStatus}
+                      disabled={isDone || isActive || isUpdatingStatus}
                       onClick={() => onStatusChange(task.id, opt.id)}
-                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all ${
+                      className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         isActive
                           ? 'bg-primary text-primary-foreground border-primary cursor-default shadow-xs'
-                          : 'bg-surface-subtle text-foreground border-border hover:border-primary-accent hover:text-primary-accent active:scale-95 disabled:opacity-50'
+                          : 'bg-surface-subtle text-foreground border-border hover:border-primary-accent hover:text-primary-accent active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed'
                       }`}
                     >
                       {opt.label}
@@ -86,14 +93,19 @@ export function TaskDetailModal({
                   )
                 })}
               </div>
+              {isDone && (
+                <p className="text-xs text-foreground-muted pt-1">
+                  Tugas yang sudah selesai tidak dapat diubah statusnya.
+                </p>
+              )}
             </div>
           )}
         </div>
 
         <div className="space-y-4">
           <div className="flex items-center gap-2">
-            <CheckSquare className="w-4 h-4 text-primary-accent" />
-            <h3 className="font-semibold text-foreground text-sm">Linimasa Komentar</h3>
+            <CheckSquare className="w-4 h-4 text-primary-accent" aria-hidden="true" />
+            <h3 className="font-semibold text-foreground text-sm">Diskusi Komentar</h3>
             <span className="text-xs px-2 py-0.5 rounded-full bg-surface-subtle font-bold text-foreground-muted border border-border">
               {comments.length}
             </span>
