@@ -12,6 +12,11 @@ describe('getOAuthErrorMessage', () => {
     expect(result).toBe('Autentikasi OAuth gagal diproses. Silakan coba kembali.')
   })
 
+  it('returns deactivated account message when error is account_deactivated', () => {
+    const result = getOAuthErrorMessage('?error=account_deactivated')
+    expect(result).toBe('Akun Anda telah dinonaktifkan. Hubungi administrator.')
+  })
+
   it('returns null when no error query is present', () => {
     const result = getOAuthErrorMessage('')
     expect(result).toBeNull()

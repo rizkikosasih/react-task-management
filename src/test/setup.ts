@@ -18,9 +18,18 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+if (typeof URL.createObjectURL !== 'function') {
+  URL.createObjectURL = () => 'blob:mock-preview-url'
+}
+
+if (typeof URL.revokeObjectURL !== 'function') {
+  URL.revokeObjectURL = () => {}
+}
+
 beforeAll(() => server.listen())
 afterEach(() => {
   cleanup()
+  localStorage.clear()
   server.resetHandlers()
   resetMockTasks()
 })

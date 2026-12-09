@@ -1,7 +1,28 @@
+import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import { Modal } from './Modal'
+
+function ModalWithTriggerHarness() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Buka Dialog
+      </button>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Dialog Fokus">
+        <div className="space-y-2">
+          <input type="text" placeholder="Input pertama" />
+          <button type="button" onClick={() => setIsOpen(false)}>
+            Simpan
+          </button>
+        </div>
+      </Modal>
+    </div>
+  )
+}
 
 describe('Modal Component', () => {
   it('does not render when isOpen is false', () => {
@@ -15,14 +36,16 @@ describe('Modal Component', () => {
     expect(screen.queryByText('Konten Modal')).not.toBeInTheDocument()
   })
 
-  it('renders title and children when isOpen is true', () => {
+  it('renders title linked via aria-labelledby and children when isOpen is true', () => {
     render(
       <Modal isOpen={true} onClose={vi.fn()} title="Judul Modal">
         <p>Konten Modal</p>
       </Modal>
     )
 
-    expect(screen.getByText('Judul Modal')).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog')
+    const heading = screen.getByText('Judul Modal')
+    expect(dialog).toHaveAttribute('aria-labelledby', heading.id)
     expect(screen.getByText('Konten Modal')).toBeInTheDocument()
   })
 
@@ -36,7 +59,7 @@ describe('Modal Component', () => {
       </Modal>
     )
 
-    const closeButton = screen.getByRole('button')
+    const closeButton = screen.getByRole('button', { name: 'Tutup dialog' })
     await user.click(closeButton)
 
     expect(handleClose).toHaveBeenCalledTimes(1)
@@ -54,5 +77,35 @@ describe('Modal Component', () => {
 
     await user.keyboard('{Escape}')
     expect(handleClose).toHaveBeenCalledTimes(1)
+  })
+
+  it('traps Tab and Shift+Tab focus inside modal and restores focus to trigger on close', async () => {
+    const user = userEvent.setup()
+    render(<ModalWithTriggerHarness />)
+
+    const triggerButton = screen.getByRole('button', { name: 'Buka Dialog' })
+    await user.click(triggerButton)
+
+    const closeButton = screen.getByRole('button', { name: 'Tutup dialog' })
+    const input = screen.getByPlaceholderText('Input pertama')
+    const saveButton = screen.getByRole('button', { name: 'Simpan' })
+
+    expect(closeButton).toHaveFocus()
+
+    await user.keyboard('{Shift>}{Tab}{/Shift}')
+    expect(saveButton).toHaveFocus()
+
+    await user.tab()
+    expect(closeButton).toHaveFocus()
+
+    await user.tab()
+    expect(input).toHaveFocus()
+
+    await user.tab()
+    expect(saveButton).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(triggerButton).toHaveFocus()
   })
 })
