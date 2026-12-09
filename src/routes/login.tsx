@@ -4,6 +4,9 @@ import { useAuthStore } from '@/stores/authStore'
 import { useEffect } from 'react'
 
 export const Route = createFileRoute('/login')({
+  validateSearch: (search: Record<string, unknown>): { error?: string } => ({
+    error: typeof search.error === 'string' ? search.error : undefined,
+  }),
   component: LoginPage,
 })
 
@@ -17,13 +20,19 @@ export function getOAuthErrorMessage(search?: string): string | null {
   if (err === 'oauth_failed') {
     return 'Autentikasi OAuth gagal diproses. Silakan coba kembali.'
   }
+  if (err === 'account_deactivated') {
+    return 'Akun Anda telah dinonaktifkan. Hubungi administrator.'
+  }
   return null
 }
 
 function LoginPage() {
   const { token } = useAuthStore()
   const navigate = useNavigate()
-  const errorMessage = getOAuthErrorMessage()
+  const { error: searchError } = Route.useSearch()
+  const errorMessage = getOAuthErrorMessage(
+    searchError ? `?error=${encodeURIComponent(searchError)}` : undefined
+  )
 
   useEffect(() => {
     if (token) {
@@ -34,7 +43,10 @@ function LoginPage() {
   return (
     <div className="flex flex-col items-center justify-center py-12 space-y-4">
       {errorMessage && (
-        <div className="w-full max-w-md p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-medium">
+        <div
+          role="alert"
+          className="w-full max-w-md p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-sm font-medium"
+        >
           {errorMessage}
         </div>
       )}

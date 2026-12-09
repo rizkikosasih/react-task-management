@@ -6,14 +6,20 @@ import { UserPlus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Toast } from '@/components/feedback/Toast'
+import { extractApiErrorMessage } from '@/utils/apiError'
 import { useAuthMutations } from '../hooks/useAuthMutations'
+import { passwordPolicySchema } from '../schemas/authSchemas'
 
 const registerSchema = z
   .object({
-    name: z.string().min(2, 'Nama minimal 2 karakter'),
-    email: z.string().email('Format email tidak valid'),
-    password: z.string().min(6, 'Kata sandi minimal 6 karakter'),
-    password_confirmation: z.string(),
+    name: z
+      .string()
+      .trim()
+      .min(2, 'Nama minimal 2 karakter')
+      .max(255, 'Nama maksimal 255 karakter'),
+    email: z.string().email('Format email tidak valid').max(255, 'Email maksimal 255 karakter'),
+    password: passwordPolicySchema,
+    password_confirmation: z.string().min(1, 'Konfirmasi kata sandi wajib diisi'),
   })
   .refine((data) => data.password === data.password_confirmation, {
     message: 'Konfirmasi kata sandi tidak cocok',
@@ -41,7 +47,7 @@ export function RegisterForm() {
     <div className="w-full max-w-md bg-surface p-8 rounded-xl border border-border shadow-sm space-y-6">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-subtle text-primary-accent border border-border mb-2">
-          <UserPlus className="w-6 h-6" />
+          <UserPlus className="w-6 h-6" aria-hidden="true" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-foreground">Registrasi Anggota</h2>
         <p className="text-sm text-foreground-muted">
@@ -52,11 +58,7 @@ export function RegisterForm() {
       {registerMutation.isError && (
         <Toast
           type="error"
-          message={
-            registerMutation.error instanceof Error
-              ? registerMutation.error.message
-              : 'Registrasi gagal diproses.'
-          }
+          message={extractApiErrorMessage(registerMutation.error, 'Registrasi gagal diproses.')}
         />
       )}
 
@@ -76,13 +78,18 @@ export function RegisterForm() {
           {...register('email')}
         />
 
-        <Input
-          label="Kata Sandi"
-          type="password"
-          placeholder="••••••••"
-          error={errors.password?.message}
-          {...register('password')}
-        />
+        <div className="space-y-1">
+          <Input
+            label="Kata Sandi"
+            type="password"
+            placeholder="••••••••"
+            error={errors.password?.message}
+            {...register('password')}
+          />
+          <p className="text-[11px] text-foreground-muted">
+            Minimal 8 hingga 128 karakter dengan kombinasi huruf, angka, dan simbol.
+          </p>
+        </div>
 
         <Input
           label="Konfirmasi Kata Sandi"

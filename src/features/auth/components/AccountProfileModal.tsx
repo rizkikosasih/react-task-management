@@ -1,212 +1,121 @@
-import { useState } from 'react'
-import axios from 'axios'
+import { useId, useRef, useState } from 'react'
+import { KeyRound, ShieldCheck, User as UserIcon } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
-import { Button } from '@/components/ui/Button'
-import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
-import { Toast } from '@/components/feedback/Toast'
+import { UserAvatar } from '@/components/ui/UserAvatar'
 import { useAuthStore } from '@/stores/authStore'
-import { useAuthMutations } from '@/features/auth/hooks/useAuthMutations'
-import { getOAuthRedirectUrl } from '@/api/endpoints/auth'
-import { User, ShieldCheck, KeyRound, ExternalLink, ArrowRight } from 'lucide-react'
+import { ProfileInfoForm } from './ProfileInfoForm'
+import { PasswordManagementForm } from './PasswordManagementForm'
+import { OAuthLinkingSection } from './OAuthLinkingSection'
 
 export interface AccountProfileModalProps {
   isOpen: boolean
   onClose: () => void
+  triggerRef?: React.RefObject<HTMLElement | null>
 }
 
-export function AccountProfileModal({ isOpen, onClose }: AccountProfileModalProps) {
-  const { user } = useAuthStore()
-  const { linkOAuthMutation } = useAuthMutations()
+type ProfileTab = 'profile' | 'password' | 'oauth'
 
-  const [activeProvider, setActiveProvider] = useState<'google' | 'github'>('google')
-  const [tokenInput, setTokenInput] = useState('')
-  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
-    null
-  )
-  const [isRedirecting, setIsRedirecting] = useState(false)
+const TABS: { id: ProfileTab; label: string; icon: typeof UserIcon }[] = [
+  { id: 'profile', label: 'Profil', icon: UserIcon },
+  { id: 'password', label: 'Kata Sandi', icon: KeyRound },
+  { id: 'oauth', label: 'Akun OAuth', icon: ShieldCheck },
+]
+
+export function AccountProfileModal({ isOpen, onClose, triggerRef }: AccountProfileModalProps) {
+  const { user } = useAuthStore()
+  const [activeTab, setActiveTab] = useState<ProfileTab>('profile')
+  const baseId = useId()
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
 
   const role = user?.roles?.[0] || 'member'
 
-  function handleReset() {
-    setTokenInput('')
-    setFeedback(null)
-    setIsRedirecting(false)
-  }
-
   function handleClose() {
-    handleReset()
+    setActiveTab('profile')
     onClose()
   }
 
-  async function handleRedirectFlow(provider: 'google' | 'github') {
-    try {
-      setIsRedirecting(true)
-      setFeedback(null)
-      const res = await getOAuthRedirectUrl(provider)
-      const targetUrl = res.data?.redirect_url || res.data?.url
-      if (targetUrl) {
-        window.location.href = targetUrl
-      } else {
-        setFeedback({
-          type: 'error',
-          message: `Gagal mendapatkan URL otorisasi ${provider}.`,
-        })
-      }
-    } catch (err) {
-      const msg =
-        axios.isAxiosError(err) && err.response?.data?.message
-          ? err.response.data.message
-          : `Gagal memulai alur otorisasi ${provider}.`
-      setFeedback({ type: 'error', message: msg })
-    } finally {
-      setIsRedirecting(false)
-    }
-  }
-
-  async function handleTokenSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!tokenInput.trim()) {
-      setFeedback({
-        type: 'error',
-        message: 'Masukkan token otentikasi eksternal terlebih dahulu.',
-      })
-      return
+  function handleTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, index: number) {
+    let nextIndex: number | null = null
+    if (e.key === 'ArrowRight') {
+      nextIndex = (index + 1) % TABS.length
+    } else if (e.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + TABS.length) % TABS.length
+    } else if (e.key === 'Home') {
+      nextIndex = 0
+    } else if (e.key === 'End') {
+      nextIndex = TABS.length - 1
     }
 
-    setFeedback(null)
-    try {
-      await linkOAuthMutation.mutateAsync({
-        provider: activeProvider,
-        payload: { token: tokenInput.trim() },
-      })
-      setFeedback({
-        type: 'success',
-        message: `Akun ${activeProvider === 'google' ? 'Google' : 'GitHub'} berhasil ditautkan.`,
-      })
-      setTokenInput('')
-    } catch (err) {
-      const msg =
-        axios.isAxiosError(err) && err.response?.data?.message
-          ? err.response.data.message
-          : `Gagal menautkan akun ${activeProvider}.`
-      setFeedback({ type: 'error', message: msg })
+    if (nextIndex !== null) {
+      e.preventDefault()
+      setActiveTab(TABS[nextIndex].id)
+      tabRefs.current[nextIndex]?.focus()
     }
   }
 
   return (
-    <Modal isOpen={isOpen} onClose={handleClose} title="Profil & Keamanan Akun">
-      <div className="p-4 sm:p-6 space-y-6">
-        {feedback && (
-          <Toast
-            type={feedback.type}
-            message={feedback.message}
-            onClose={() => setFeedback(null)}
-          />
-        )}
-
+    <Modal
+      isOpen={isOpen}
+      onClose={handleClose}
+      title="Profil & Keamanan Akun"
+      triggerRef={triggerRef}
+    >
+      <div className="space-y-6">
         <div className="p-4 rounded-xl bg-surface-subtle border border-border flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-border">
-              <User className="w-6 h-6" />
-            </div>
-            <div>
-              <h4 className="text-base font-semibold text-foreground">{user?.name}</h4>
-              <p className="text-xs text-foreground-muted">{user?.email}</p>
+          <div className="flex items-center gap-3 min-w-0">
+            <UserAvatar name={user?.name} avatarUrl={user?.avatar_url} size="lg" />
+            <div className="min-w-0">
+              <h4 className="text-base font-semibold text-foreground truncate">{user?.name}</h4>
+              <p className="text-xs text-foreground-muted truncate">{user?.email}</p>
             </div>
           </div>
           <Badge variant={role === 'admin' ? 'admin' : 'member'}>{role.toUpperCase()}</Badge>
         </div>
 
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-border pb-2">
-            <ShieldCheck className="w-4 h-4 text-primary" />
-            <h3 className="text-sm font-semibold text-foreground">
-              Penautan Akun Eksternal (OAuth)
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2 p-1 bg-surface-subtle rounded-lg border border-border">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveProvider('google')
-                setFeedback(null)
-              }}
-              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
-                activeProvider === 'google'
-                  ? 'bg-surface text-foreground shadow-2xs'
-                  : 'text-foreground-muted hover:text-foreground'
-              }`}
-            >
-              Google
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveProvider('github')
-                setFeedback(null)
-              }}
-              className={`py-2 text-xs font-semibold rounded-md transition-colors ${
-                activeProvider === 'github'
-                  ? 'bg-surface text-foreground shadow-2xs'
-                  : 'text-foreground-muted hover:text-foreground'
-              }`}
-            >
-              GitHub
-            </button>
-          </div>
-
-          <div className="space-y-4 pt-2">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-lg border border-border bg-surface">
-              <div className="text-left">
-                <span className="text-xs font-medium text-foreground block">
-                  Alur Otorisasi Browser
-                </span>
-                <span className="text-[11px] text-foreground-muted">
-                  Buka peramban untuk verifikasi akun{' '}
-                  {activeProvider === 'google' ? 'Google' : 'GitHub'}.
-                </span>
-              </div>
-              <Button
+        <div
+          role="tablist"
+          aria-label="Pengaturan Akun"
+          className="grid grid-cols-3 gap-1.5 p-1 bg-surface-subtle rounded-lg border border-border"
+        >
+          {TABS.map((tab, index) => {
+            const Icon = tab.icon
+            const isSelected = activeTab === tab.id
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[index] = el
+                }}
+                id={`${baseId}-tab-${tab.id}`}
+                role="tab"
                 type="button"
-                variant="secondary"
-                size="sm"
-                isLoading={isRedirecting}
-                onClick={() => handleRedirectFlow(activeProvider)}
-                className="shrink-0"
+                aria-selected={isSelected}
+                aria-controls={`${baseId}-panel-${tab.id}`}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                className={`flex items-center justify-center gap-1.5 py-2 px-2 text-xs font-semibold rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isSelected
+                    ? 'bg-surface text-foreground shadow-2xs'
+                    : 'text-foreground-muted hover:text-foreground'
+                }`}
               >
-                <span>Mulai Otorisasi</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </Button>
-            </div>
+                <Icon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            )
+          })}
+        </div>
 
-            <form onSubmit={handleTokenSubmit} className="space-y-3 pt-2">
-              <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                <KeyRound className="w-3.5 h-3.5 text-primary" />
-                <span>Validasi Kriptografis Token Langsung</span>
-              </div>
-              <Input
-                label={`Token ${activeProvider === 'google' ? 'Google (ID Token / Access Token)' : 'GitHub (Personal Access Token / OAuth Token)'}`}
-                placeholder={
-                  activeProvider === 'google'
-                    ? 'Tempelkan id_token atau access_token Google...'
-                    : 'Tempelkan token akses GitHub...'
-                }
-                value={tokenInput}
-                onChange={(e) => setTokenInput(e.target.value)}
-              />
-              <Button
-                type="submit"
-                size="sm"
-                isLoading={linkOAuthMutation.isPending}
-                className="w-full"
-              >
-                <span>Validasi & Tautkan Akun</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </form>
-          </div>
+        <div
+          role="tabpanel"
+          id={`${baseId}-panel-${activeTab}`}
+          aria-labelledby={`${baseId}-tab-${activeTab}`}
+        >
+          {activeTab === 'profile' && <ProfileInfoForm />}
+          {activeTab === 'password' && <PasswordManagementForm />}
+          {activeTab === 'oauth' && <OAuthLinkingSection />}
         </div>
       </div>
     </Modal>

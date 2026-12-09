@@ -1,6 +1,14 @@
 import { apiClient } from '@/api/client'
 import type { ApiResponse } from '@/types/api'
-import type { AuthData, LoginPayload, RegisterPayload, User } from '@/types/auth'
+import type {
+  AuthData,
+  ChangePasswordData,
+  ChangePasswordPayload,
+  LoginPayload,
+  ModifyProfileJsonPayload,
+  RegisterPayload,
+  User,
+} from '@/types/auth'
 
 export async function loginApi(payload: LoginPayload): Promise<ApiResponse<AuthData>> {
   const response = await apiClient.post<ApiResponse<AuthData>>('/auth/login', payload)
@@ -25,6 +33,28 @@ export interface ProfileData {
 
 export async function getMeApi(): Promise<ApiResponse<ProfileData>> {
   const response = await apiClient.get<ApiResponse<ProfileData>>('/auth/me')
+  return response.data
+}
+
+export async function modifyProfileApi(
+  payload: ModifyProfileJsonPayload | FormData
+): Promise<ApiResponse<ProfileData>> {
+  if (payload instanceof FormData) {
+    if (!payload.has('_method')) {
+      payload.append('_method', 'PUT')
+    }
+    const response = await apiClient.post<ApiResponse<ProfileData>>('/auth/profile', payload)
+    return response.data
+  }
+
+  const response = await apiClient.put<ApiResponse<ProfileData>>('/auth/profile', payload)
+  return response.data
+}
+
+export async function changePasswordApi(
+  payload: ChangePasswordPayload
+): Promise<ApiResponse<ChangePasswordData>> {
+  const response = await apiClient.put<ApiResponse<ChangePasswordData>>('/auth/password', payload)
   return response.data
 }
 
