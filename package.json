@@ -1,10 +1,14 @@
 {
-  "name": "frontend-task-management",
+  "name": "react-task-management",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
+    "setup:hooks": "git config core.hooksPath .githooks",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc --noEmit",

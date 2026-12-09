@@ -1,0 +1,26 @@
+#!/usr/bin/env sh
+set -eu
+
+REPO_ROOT=$(git rev-parse --show-toplevel)
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.tsx?$|\.jsx?$|\.mjs$|\.cjs$' | grep -v '^src/routeTree\.gen\.ts$' || true)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "Error: node tidak ditemukan pada PATH." >&2
+  exit 1
+fi
+
+OXLINT_BIN="$REPO_ROOT/node_modules/.bin/oxlint"
+PRETTIER_BIN="$REPO_ROOT/node_modules/.bin/prettier"
+
+if [ ! -x "$OXLINT_BIN" ] || [ ! -x "$PRETTIER_BIN" ]; then
+  echo "Error: oxlint atau prettier tidak ditemukan di node_modules/.bin." >&2
+  exit 1
+fi
+
+cd "$REPO_ROOT"
+printf '%s\n' "$STAGED_FILES" | xargs "$OXLINT_BIN"
+printf '%s\n' "$STAGED_FILES" | xargs "$PRETTIER_BIN" --check
