@@ -35,7 +35,7 @@ export function AdminUserTable({
 }: AdminUserTableProps) {
   return (
     <>
-      <div className="hidden md:block bg-surface rounded-xl border border-border shadow-2xs overflow-x-auto">
+      <div className="hidden lg:block bg-surface rounded-xl border border-border shadow-2xs overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b border-border bg-surface-subtle text-xs font-semibold uppercase tracking-wider text-foreground-muted">
@@ -156,7 +156,7 @@ export function AdminUserTable({
         </table>
       </div>
 
-      <div className="md:hidden space-y-3" aria-label="Daftar pengguna seluler">
+      <div className="lg:hidden space-y-3" aria-label="Daftar pengguna seluler">
         {users.map((targetUser) => {
           const role = targetUser.roles[0] === 'admin' ? 'admin' : 'member'
           const nextRole: UserRole = role === 'admin' ? 'member' : 'admin'
@@ -196,7 +196,7 @@ export function AdminUserTable({
                 Masuk terakhir: {formatDateTime(targetUser.last_login_at)}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 <Button
                   type="button"
                   variant="secondary"

@@ -43,7 +43,7 @@ export function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
-      className={`flex flex-col rounded-xl border p-4 min-h-[500px] w-[85vw] sm:w-[70vw] md:w-auto shrink-0 snap-center md:snap-align-none transition-colors ${
+      className={`flex flex-col rounded-xl border p-4 min-h-[500px] min-w-0 w-[85vw] sm:w-[340px] lg:w-auto shrink-0 snap-center lg:snap-align-none transition-colors ${
         columnColors[id]
       } ${isOver ? 'ring-2 ring-primary ring-offset-2' : ''}`}
     >
@@ -67,7 +67,7 @@ export function KanbanColumn({
         )}
       </div>
 
-      <div className="flex-1 space-y-3 overflow-y-auto max-h-[calc(100vh-280px)] pr-1">
+      <div className="flex-1 space-y-3 overflow-y-auto overflow-x-hidden max-h-[calc(100vh-300px)] lg:max-h-[calc(100vh-280px)] pr-1">
         <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
           {tasks.map((task) => (
             <TaskCard key={task.id} task={task} onClick={onTaskClick} />

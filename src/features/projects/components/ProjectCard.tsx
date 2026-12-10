@@ -18,7 +18,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
   const isOwner = user?.id === creatorId
 
   return (
-    <div className="bg-surface rounded-xl border border-border p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between space-y-4">
+    <div className="min-w-0 bg-surface rounded-xl border border-border p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between space-y-4">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div className="w-10 h-10 rounded-lg bg-surface-subtle text-primary-accent flex items-center justify-center shrink-0 border border-border">
@@ -67,15 +67,15 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
         </p>
       </div>
 
-      <div className="pt-4 border-t border-border-subtle flex items-center justify-between text-xs text-foreground-muted">
-        <div className="flex items-center gap-1.5">
-          <CheckCircle className="w-4 h-4 text-emerald-500" aria-hidden="true" />
+      <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 text-xs text-foreground-muted">
+        <div className="flex items-center gap-1.5 whitespace-nowrap">
+          <CheckCircle className="w-4 h-4 text-emerald-500 shrink-0" aria-hidden="true" />
           <span>{project.tasks_count ?? 0} Tugas</span>
         </div>
-        {creatorName && <span>Oleh {creatorName}</span>}
+        {creatorName && <span className="truncate max-w-[160px]">Oleh {creatorName}</span>}
         {project.created_at && (
-          <div className="flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5 text-foreground-muted" aria-hidden="true" />
+          <div className="flex items-center gap-1 whitespace-nowrap">
+            <Calendar className="w-3.5 h-3.5 text-foreground-muted shrink-0" aria-hidden="true" />
             <span>{project.created_at}</span>
           </div>
         )}
