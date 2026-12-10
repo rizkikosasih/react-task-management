@@ -1,20 +1,12 @@
 import { useId, useRef, type RefObject } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  CheckSquare,
-  FolderGit2,
-  LayoutDashboard,
-  LogIn,
-  LogOut,
-  User as UserIcon,
-  UserPlus,
-  Users,
-  X,
-} from 'lucide-react'
+import { LogIn, LogOut, User as UserIcon, UserPlus, X } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { UserAvatar } from '@/components/ui/UserAvatar'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import type { User } from '@/types/auth'
+import { getPrimaryNavItems, isNavPathActive } from './navigationItems'
 
 export interface MobileNavDrawerProps {
   isOpen: boolean
@@ -23,6 +15,7 @@ export interface MobileNavDrawerProps {
   user: User | null
   token: string | null
   isAdmin: boolean
+  currentPath: string
   onOpenProfile: () => void
   onLogout: () => void
 }
@@ -34,6 +27,7 @@ export function MobileNavDrawer({
   user,
   token,
   isAdmin,
+  currentPath,
   onOpenProfile,
   onLogout,
 }: MobileNavDrawerProps) {
@@ -47,9 +41,12 @@ export function MobileNavDrawer({
   }
 
   const role = user?.roles?.[0] || 'member'
+  const navItems = token
+    ? getPrimaryNavItems(true, isAdmin)
+    : getPrimaryNavItems(false, false).filter((item) => item.to === '/')
 
   return (
-    <div className="fixed inset-0 z-50 md:hidden">
+    <div className="fixed inset-0 z-50 lg:hidden">
       <div
         className="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity"
         onClick={onClose}
@@ -80,46 +77,36 @@ export function MobileNavDrawer({
           </div>
 
           <nav aria-label="Navigasi seluler" className="space-y-1 text-sm font-medium">
-            <Link
-              to="/"
-              onClick={onClose}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-surface-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <LayoutDashboard className="w-4 h-4 text-foreground-muted" aria-hidden="true" />
-              <span>Beranda</span>
-            </Link>
+            {navItems.map((item) => {
+              const Icon = item.icon
+              const isActive = isNavPathActive(currentPath, item.to)
 
-            {token && (
-              <>
+              return (
                 <Link
-                  to="/projects"
+                  key={item.to}
+                  to={item.to}
                   onClick={onClose}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-surface-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isActive
+                      ? 'bg-primary/10 text-primary-accent font-semibold'
+                      : 'text-foreground hover:bg-surface-subtle'
+                  }`}
                 >
-                  <FolderGit2 className="w-4 h-4 text-foreground-muted" aria-hidden="true" />
-                  <span>Proyek</span>
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary-accent' : 'text-foreground-muted'}`}
+                    aria-hidden="true"
+                  />
+                  <span>{item.label}</span>
                 </Link>
-                <Link
-                  to="/dashboard"
-                  onClick={onClose}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-surface-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <CheckSquare className="w-4 h-4 text-foreground-muted" aria-hidden="true" />
-                  <span>Dasbor</span>
-                </Link>
-                {isAdmin && (
-                  <Link
-                    to="/admin/users"
-                    onClick={onClose}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-foreground hover:bg-surface-subtle transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                  >
-                    <Users className="w-4 h-4 text-foreground-muted" aria-hidden="true" />
-                    <span>Pengguna</span>
-                  </Link>
-                )}
-              </>
-            )}
+              )
+            })}
           </nav>
+
+          <div className="sm:hidden pt-4 border-t border-border flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-foreground-muted">Tema Tampilan</span>
+            <ThemeToggle />
+          </div>
         </div>
 
         <div className="pt-6 border-t border-border space-y-4">

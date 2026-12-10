@@ -123,14 +123,16 @@ function ProjectDetailPage() {
         </Link>
 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{project.name}</h1>
-            <p className="text-sm text-foreground-muted max-w-2xl">
+          <div className="space-y-1 min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground break-words">
+              {project.name}
+            </h1>
+            <p className="text-sm text-foreground-muted max-w-2xl break-words">
               {project.description || 'Tidak ada deskripsi rinci.'}
             </p>
             {project.created_at && (
               <div className="flex items-center gap-1.5 text-xs text-foreground-muted pt-1">
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 shrink-0" />
                 <span>Dibuat: {project.created_at}</span>
               </div>
             )}
@@ -138,12 +140,13 @@ function ProjectDetailPage() {
 
           {isAdmin() && (
             <Button
+              className="shrink-0 whitespace-nowrap self-start md:self-auto"
               onClick={() => {
                 setSelectedTask(null)
                 setIsTaskModalOpen(true)
               }}
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 shrink-0" />
               <span>Tambah Tugas</span>
             </Button>
           )}

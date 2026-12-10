@@ -4,12 +4,12 @@ export function KanbanSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex md:grid md:grid-cols-3 gap-4 md:gap-6 overflow-x-auto md:overflow-x-visible pb-4 md:pb-0 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
+      className="flex lg:grid lg:grid-cols-3 gap-4 lg:gap-6 overflow-x-auto lg:overflow-x-visible pb-4 lg:pb-0 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0"
     >
       {columns.map((title) => (
         <div
           key={title}
-          className="flex flex-col rounded-xl border border-border p-4 min-h-[500px] w-[85vw] sm:w-[70vw] md:w-auto shrink-0 snap-center md:snap-align-none bg-surface-subtle/40 animate-pulse space-y-4"
+          className="flex flex-col rounded-xl border border-border p-4 min-h-[500px] min-w-0 w-[85vw] sm:w-[340px] lg:w-auto shrink-0 snap-center lg:snap-align-none bg-surface-subtle/40 animate-pulse space-y-4"
         >
           <div className="flex items-center justify-between pb-3 border-b border-border-subtle">
             <div className="h-5 w-32 bg-surface-subtle rounded-md" />

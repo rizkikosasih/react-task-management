@@ -71,7 +71,7 @@ function ProjectsPage() {
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-border">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Katalog Proyek</h1>
           <p className="text-sm text-foreground-muted">
             Daftar proyek kolaboratif dan papan kanban tim Anda
@@ -80,12 +80,13 @@ function ProjectsPage() {
 
         {isAdmin() && (
           <Button
+            className="shrink-0 whitespace-nowrap self-start sm:self-auto"
             onClick={() => {
               setSelectedProject(null)
               setIsModalOpen(true)
             }}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 shrink-0" />
             <span>Buat Proyek Baru</span>
           </Button>
         )}
@@ -140,7 +141,7 @@ function ProjectsPage() {
       )}
 
       {meta && (meta.last_page || 1) > 1 && (
-        <div className="flex items-center justify-between pt-6 border-t border-border text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-6 border-t border-border text-sm">
           <span className="text-foreground-muted">
             Halaman {meta.current_page} dari {meta.last_page} ({meta.total} proyek)
           </span>

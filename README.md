@@ -48,22 +48,10 @@ Aplikasi klien Single Page Application (SPA) berbasis React 19 dan TypeScript st
 
 ```text
 react-task-management/
-├── .agents/
-│   └── AGENTS.md                -> Aturan repositori agen lokal
 ├── .githooks/                   -> Hook pre-commit, post-merge, post-rewrite, sync-local.sh
 ├── .github/
 │   ├── assets/                  -> Aset visual dan banner dokumentasi
 │   └── workflows/               -> Alur kerja CI frontend-ci.yml
-├── docs/
-│   ├── adr/                     -> Catatan keputusan arsitektur (adr-001..003)
-│   ├── dev-logs/                -> Arsip log aktivitas bulanan
-│   ├── registry/
-│   │   └── COMPONENT_TOKENS.md  -> Registri token desain & aksesibilitas
-│   ├── GLOSSARY.md              -> Kamus istilah domain frontend
-│   ├── KNOWN_ISSUES.md          -> Katalog kendala teknis & mitigasi
-│   ├── MODULE_BOUNDARY_MAP.md   -> Peta batasan modul dan rute halaman
-│   ├── STATE_MANAGEMENT_MAP.md  -> Peta aliran server state dan client state
-│   └── TASKS.md                 -> Rujukan backlog tingkat workspace
 ├── public/                      -> Berkas statis publik
 ├── src/
 │   ├── api/
@@ -71,7 +59,7 @@ react-task-management/
 │   │   └── endpoints/           -> Kontrak endpoint (auth, adminUsers, notifications, projects, tasks, comments)
 │   ├── components/
 │   │   ├── feedback/            -> Komponen umpan balik Toast
-│   │   ├── layout/              -> NavbarHeader & MobileNavDrawer
+│   │   ├── layout/              -> NavbarHeader, FloatingNavBar & MobileNavDrawer
 │   │   └── ui/                  -> Badge, Button, Input, Modal, ThemeToggle, UserAvatar
 │   ├── features/
 │   │   ├── admin-users/         -> Filter, tabel, konfirmasi aksi, dan hook pengguna admin
@@ -103,8 +91,6 @@ react-task-management/
 ├── .oxlintrc.json               -> Konfigurasi linter statis Oxlint
 ├── .prettierrc                  -> Konfigurasi formatting Prettier
 ├── .prettierignore              -> Pengecualian format berkas markdown dan generated route
-├── DEV_LOG.md                   -> Log aktivitas teknis bulan berjalan
-├── PRD.md                       -> Spesifikasi kebutuhan produk frontend
 ├── package.json                 -> Manifes dependensi & skrip eksekusi
 ├── tsconfig.json                -> Konfigurasi compiler TypeScript strict mode
 ├── vite.config.ts               -> Konfigurasi bundler Vite (port 5101)
@@ -164,18 +150,3 @@ Aplikasi dapat diakses melalui peramban pada alamat `http://localhost:5101`.
 | `npm run check` | Menjalankan rangkaian verifikasi terpadu (`typecheck`, `lint`, `format:check`, dan `test`). |
 | `npm run preview` | Menjalankan server pratinjau lokal hasil build produksi pada port `5101`. |
 | `npm run setup:hooks` | Mendaftarkan direktori `.githooks` sebagai `core.hooksPath` repositori lokal. |
-
----
-
-## Dokumentasi Terkait
-
-- [PRD Frontend](PRD.md)
-- [Log Aktivitas Pengembang](DEV_LOG.md)
-- [Peta Batasan Modul](docs/MODULE_BOUNDARY_MAP.md)
-- [Peta Pengelolaan State](docs/STATE_MANAGEMENT_MAP.md)
-- [Registri Token Komponen](docs/registry/COMPONENT_TOKENS.md)
-- [Katalog Kendala Teknis](docs/KNOWN_ISSUES.md)
-- [Glosarium Domain](docs/GLOSSARY.md)
-- [ADR-001 Pemisahan State](docs/adr/adr-001-pemisahan-server-state-dan-client-state.md)
-- [ADR-002 Aksesibilitas & Token Semantik](docs/adr/adr-002-arsitektur-aksesibilitas-dan-token-semantik.md)
-- [ADR-003 Kontrak API v1 & Hidrasi Sesi](docs/adr/adr-003-kontrak-api-v1-hidrasi-sesi-dan-idempotensi.md)

@@ -23,7 +23,7 @@ export function Badge({ className, variant = 'default', children, ...props }: Ba
     <span
       className={twMerge(
         clsx(
-          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border uppercase tracking-wider',
+          'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border uppercase tracking-wider whitespace-nowrap shrink-0',
           variants[variant],
           className
         )

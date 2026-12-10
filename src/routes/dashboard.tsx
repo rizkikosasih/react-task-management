@@ -33,7 +33,7 @@ function DashboardPage() {
   return (
     <div className="space-y-8">
       <div className="pb-6 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Dasbor Ikhtisar</h1>
           <p className="text-sm text-foreground-muted">
             Selamat datang kembali,{' '}
@@ -42,10 +42,10 @@ function DashboardPage() {
           </p>
         </div>
 
-        <Link to="/projects">
-          <Button>
+        <Link to="/projects" className="shrink-0 self-start sm:self-auto">
+          <Button className="whitespace-nowrap">
             <span>Buka Katalog Proyek</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </Button>
         </Link>
       </div>
@@ -119,13 +119,13 @@ function DashboardPage() {
             {projects.map((proj) => (
               <div
                 key={proj.id}
-                className="py-3.5 flex items-center justify-between hover:bg-surface-subtle px-2 rounded-lg transition-colors"
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-subtle px-2 rounded-lg transition-colors"
               >
-                <div className="space-y-0.5">
+                <div className="space-y-0.5 min-w-0">
                   <Link
                     to="/projects/$projectId"
                     params={{ projectId: String(proj.id) }}
-                    className="font-medium text-sm text-foreground hover:text-primary-accent transition-colors"
+                    className="font-medium text-sm text-foreground hover:text-primary-accent transition-colors block truncate"
                   >
                     {proj.name}
                   </Link>
@@ -133,12 +133,12 @@ function DashboardPage() {
                     {proj.description || 'Tidak ada deskripsi.'}
                   </p>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs font-medium text-foreground-muted">
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                  <span className="text-xs font-medium text-foreground-muted whitespace-nowrap">
                     {proj.tasks_count ?? 0} tugas
                   </span>
                   <Link to="/projects/$projectId" params={{ projectId: String(proj.id) }}>
-                    <Button variant="ghost" size="sm">
+                    <Button variant="ghost" size="sm" className="whitespace-nowrap">
                       Buka Papan
                     </Button>
                   </Link>

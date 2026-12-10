@@ -1,9 +1,10 @@
-import { createRootRoute, Outlet, useNavigate } from '@tanstack/react-router'
+import { createRootRoute, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
 import { useToastStore } from '@/stores/toastStore'
 import { Toast } from '@/components/feedback/Toast'
+import { FloatingNavBar } from '@/components/layout/FloatingNavBar'
 import { NavbarHeader } from '@/components/layout/NavbarHeader'
 import { MobileNavDrawer } from '@/components/layout/MobileNavDrawer'
 import { logoutApi } from '@/api/endpoints/auth'
@@ -21,6 +22,7 @@ function RootComponent() {
   const { toast, hideToast } = useToastStore()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+  const currentPath = useRouterState({ select: (state) => state.location.pathname })
 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false)
@@ -40,11 +42,12 @@ function RootComponent() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-150">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans overflow-x-clip transition-colors duration-150">
       <NavbarHeader
         user={user}
         token={token}
         isAdmin={isAdmin()}
+        currentPath={currentPath}
         isDrawerOpen={isDrawerOpen}
         drawerTriggerRef={drawerTriggerRef}
         profileTriggerRef={profileTriggerRef}
@@ -60,16 +63,24 @@ function RootComponent() {
         user={user}
         token={token}
         isAdmin={isAdmin()}
+        currentPath={currentPath}
         onOpenProfile={() => setIsProfileModalOpen(true)}
         onLogout={handleLogout}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-28 sm:pb-32 lg:pb-10">
         <Outlet />
       </main>
 
+      <FloatingNavBar
+        token={token}
+        isAdmin={isAdmin()}
+        currentPath={currentPath}
+        isHidden={isDrawerOpen}
+      />
+
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-md w-full px-4 sm:px-0">
+        <div className="fixed bottom-28 sm:bottom-32 lg:bottom-5 right-4 lg:right-5 z-50 max-w-md w-[calc(100%-2rem)] sm:w-full">
           <Toast type={toast.type} message={toast.message} onClose={hideToast} />
         </div>
       )}

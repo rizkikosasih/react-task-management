@@ -62,7 +62,6 @@
 
 body {
   margin: 0;
-  min-width: 320px;
   min-height: 100vh;
   background-color: var(--bg-background);
   color: var(--text-foreground);
