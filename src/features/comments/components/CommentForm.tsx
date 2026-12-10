@@ -38,8 +38,9 @@ export function CommentForm({ onSubmit, isLoading = false }: CommentFormProps) {
       <div className="relative">
         <textarea
           rows={2}
+          aria-label="Komentar tugas"
           className="w-full px-3.5 py-2 text-xs rounded-lg border border-border bg-surface text-foreground focus:outline-none focus:ring-2 focus:ring-primary shadow-sm placeholder:text-foreground-muted"
-          placeholder="Tuliskan komentar atau pembaruan tugas..."
+          placeholder="Tuliskan komentar untuk tugas ini..."
           {...register('message')}
         />
         {errors.message && <p className="text-xs text-rose-500 mt-1">{errors.message.message}</p>}
@@ -47,7 +48,7 @@ export function CommentForm({ onSubmit, isLoading = false }: CommentFormProps) {
 
       <div className="flex justify-end">
         <Button type="submit" size="sm" isLoading={isLoading}>
-          <Send className="w-3.5 h-3.5" />
+          <Send className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Kirim</span>
         </Button>
       </div>

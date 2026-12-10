@@ -6,12 +6,13 @@ import { LogIn } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Toast } from '@/components/feedback/Toast'
+import { extractApiErrorMessage } from '@/utils/apiError'
 import { useAuthMutations } from '../hooks/useAuthMutations'
 import { getOAuthRedirectUrl } from '@/api/endpoints/auth'
 
 const loginSchema = z.object({
   email: z.string().email('Format email tidak valid'),
-  password: z.string().min(6, 'Kata sandi minimal 6 karakter'),
+  password: z.string().min(1, 'Kata sandi wajib diisi'),
 })
 
 type LoginFormValues = z.infer<typeof loginSchema>
@@ -39,7 +40,7 @@ export function LoginForm() {
         window.location.href = targetUrl
       }
     } catch {
-      window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8101/api'}/oauth/${provider}/redirect`
+      window.location.href = `${import.meta.env.VITE_API_BASE_URL || 'http://localhost:8101/api/v1'}/oauth/${provider}/redirect`
     }
   }
 
@@ -47,22 +48,18 @@ export function LoginForm() {
     <div className="w-full max-w-md bg-surface p-8 rounded-xl border border-border shadow-sm space-y-6">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-surface-subtle text-primary-accent border border-border mb-2">
-          <LogIn className="w-6 h-6" />
+          <LogIn className="w-6 h-6" aria-hidden="true" />
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-foreground">Masuk ke Akun</h2>
         <p className="text-sm text-foreground-muted">
-          Kelola proyek dan tugas tim Anda dalam satu dasbor terpadu
+          Kelola proyek dan tugas tim Anda dalam satu ruang kerja
         </p>
       </div>
 
       {loginMutation.isError && (
         <Toast
           type="error"
-          message={
-            loginMutation.error instanceof Error
-              ? loginMutation.error.message
-              : 'Kredensial login tidak cocok.'
-          }
+          message={extractApiErrorMessage(loginMutation.error, 'Kredensial login tidak cocok.')}
         />
       )}
 
@@ -94,7 +91,7 @@ export function LoginForm() {
         </div>
         <div className="relative flex justify-center text-xs uppercase">
           <span className="bg-surface px-2 text-foreground-muted font-medium">
-            atau masuk via OAuth
+            atau masuk melalui akun pihak ketiga
           </span>
         </div>
       </div>

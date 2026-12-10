@@ -1,53 +1,18 @@
-# Developer Log - Frontend - November 2026
+# Developer Activity Log (DEV_LOG)
 
-## 2026-11-04
+Bulan Berjalan: Desember 2026
+Format: Tanggal - Pengembang - Ringkasan Aktivitas Teknis
 
-### Inisialisasi Fondasi Arsitektur Frontend
+---
 
-- **Scaffolding Proyek:** Menginisialisasi basis kode klien berbasis Vite, React 19, TypeScript strict mode, dan Node.js 20 LTS.
-- **Konfigurasi Dependensi Inti:** Memasang dan mengonfigurasi TanStack Router, TanStack Query v5, Zustand, Axios, React Hook Form, Zod, dnd-kit, dan Tailwind CSS v4.
-- **Konfigurasi Path Alias & Bundler:** Menetapkan path alias `@/*` pada `tsconfig.app.json` dan mengintegrasikan plugin `@tailwindcss/vite` serta `@tanstack/router-plugin/vite` pada `vite.config.ts`.
-- **Fondasi Rute & Klien HTTP:** Membangun rute dasar (`__root.tsx`, `index.tsx`, `login.tsx`), Axios interceptor untuk Bearer Token dan `X-Idempotency-Key`, serta Zustand store untuk sesi pengguna.
-- **Dokumentasi Frontend:** Menyusun `PRD.md`, `STATE_MANAGEMENT_MAP.md`, `MODULE_BOUNDARY_MAP.md`, dan `COMPONENT_TOKENS.md`.
-- **Verifikasi Kompilasi:** Memastikan kompilasi TypeScript (`tsc -b`) dan bundler Vite (`vite build`) berhasil tanpa galat.
+## 2026-12-10
 
-### Implementasi Modul Fungsional Frontend
+### Integrasi API v1, Modul Pengguna, Profil, Notifikasi & Aksesibilitas
 
-- **Lapisan Kontrak & Service:** Mengonfigurasi endpoint Axios terpadu pada `src/api/endpoints/` (`auth.ts`, `projects.ts`, `tasks.ts`, `comments.ts`) dan menyelaraskan interface TypeScript (`project.ts`, `comment.ts`, `auth.ts`, `api.ts`).
-- **Komponen UI Dasar:** Membangun komponen antarmuka modular pada `src/components/ui/` (`Button`, `Input`, `Badge`, `Modal`) serta komponen umpan balik `Toast`.
-- **Modul Otentikasi & Guard Rute:** Mengembangkan `LoginForm`, `RegisterForm`, alur OAuth callback, mutasi TanStack Query, dan proteksi rute sebelum pemuatan halaman.
-- **Modul Manajemen Proyek:** Membangun katalog proyek dengan pencarian reaktif, pembagian halaman (paginasi), serta modal pembuatan dan modifikasi data.
-- **Papan Kanban Interaktif:** Mengimplementasikan papan tugas kanban 3 kolom (`todo`, `in_progress`, `done`) dengan drag-and-drop `@dnd-kit`, mutasi optimistik, dan pemulihan otomatis jika terjadi penolakan konkurensi (HTTP 409/422).
-- **Linimasa Komentar:** Menyediakan panel diskusi terikat tugas dengan validasi form Zod dan kontrol otorisasi penghapusan komentar milik sendiri.
-- **Analisis Kualitas & Kompilasi:** Lolos oxlint dengan 0 galat/peringatan serta lulus kompilasi produksi `vite build` dalam 1.76 detik.
-
-### Otomasi Git Hook Pasca-Tarik Lintas Sistem Operasi
-
-- **Skrip Sinkronisasi Dinamis:** Menerapkan `.githooks/sync-local.sh` lintas sistem operasi untuk memeriksa mutasi manifes dependensi npm dan direktori router TanStack.
-- **Konfigurasi Git Hook:** Mengintegrasikan hook `post-merge` dan `post-rewrite` serta menambahkan skrip `prepare` pada `package.json` untuk pendaftaran otomatis konfigurasi `core.hooksPath`.
-
-### Implementasi Token Semantik & Pencegahan Defek Tema
-
-- **Token Semantik Tailwind CSS v4:** Menetapkan hierarki variabel warna (`--color-background`, `--color-surface`, `--color-surface-subtle`, `--color-border`, `--color-border-subtle`, `--color-foreground`, `--color-foreground-muted`, `--color-primary`, `--color-primary-hover`, `--color-primary-accent`) dengan adaptasi otomatis skema terang/gelap pada `src/index.css`.
-- **Manajemen State Tema:** Membangun `themeStore.ts` berbasis Zustand dengan sinkronisasi `StorageEvent` lintas tab dan media query listener `prefers-color-scheme`.
-- **Pencegahan Defek Tampilan:** Memasang skrip inline pemblokir rendering awal pada `index.html` untuk meniadakan FOUC (*Flash of Unstyled Content*), mengonfigurasi `color-scheme` pada elemen `html` untuk perataan scrollbar browser, serta mengatur styling pseudokelas autofill peramban.
-- **Komponen Pemilih Tema:** Menyediakan komponen interaktif `ThemeToggle.tsx` dan memigrasikan seluruh antarmuka komponen UI dan halaman fitur ke token semantik.
-- **Standardisasi Kualitas Kode:** Mengintegrasikan konfigurasi Prettier (`.prettierrc`, `.prettierignore`), Oxlint (`.oxlintrc.json`), skrip pemeriksaan format, typecheck, serta dokumentasi komprehensif pada `README.md`.
-
-### Implementasi Tata Letak Responsif Mobile-First
-
-- **Papan Kanban Gulir Horizontal Snap:** Menyesuaikan kontainer kolom kanban pada perangkat seluler menjadi format flex gulir horizontal dengan snap mandatory (`snap-x snap-mandatory overflow-x-auto`) dan lebar terukur (`w-[85vw] sm:w-[70vw] md:w-auto`).
-- **Navigasi Drawer Slide-Over:** Mengintegrasikan navigasi samping kanan interaktif (*slide-over drawer*) pada `__root.tsx` untuk layar `< md` dengan animasi transisi, penguncian scroll latar belakang, serta penutupan melalui tombol Escape dan backdrop klik.
-- **Bottom Sheet Modal Interaktif:** Menyesuaikan `Modal.tsx` menjadi bottom sheet pada resolusi seluler dengan batas tinggi dinamis `max-h-[85dvh]`, area gulir internal vertikal `overflow-y-auto`, dan indikator drag handle visual.
-- **Transisi Status 1-Ketukan:** Menambahkan tombol pilihan status instan (*one-tap status change*) pada `TaskDetailModal.tsx` guna mempermudah pemindahan status tugas bagi pengguna perangkat sentuh seluler tanpa interaksi seret-lepas.
-
-### Infrastruktur Pengujian Otomatis & Aksesibilitas
-
-- **Integrasi Vitest & Testing Library:** Mengonfigurasi `vitest.config.ts` dengan lingkungan jsdom, `@testing-library/react`, `@testing-library/jest-dom`, dan `@testing-library/user-event` serta mendaftarkan skrip `test` dan `test:watch` pada `package.json`.
-- **Mock Service Worker (MSW):** Mengintegrasikan MSW Node server pada `src/test/mocks/server.ts` dan handlers terpadu untuk simulasi intercept network request Axios dengan adapter `fetch`.
-- **Rangkaian Pengujian Otomatis:** Menyusun pengujian integrasi mutasi status optimistik dan rollback konkurensi (`useTaskStatusMutation.test.tsx`), pengujian pemilihan tema (`ThemeToggle.test.tsx`), pengujian interaksi dialog modal dan keyboard Escape (`Modal.test.tsx`), serta pengujian kartu tugas kanban (`TaskCard.test.tsx`) dengan 12 skenario pengujian berstatus lulus.
-- **Komponen Skeleton Loader Adaptif:** Membangun `ProjectCardSkeleton.tsx` dan `KanbanSkeleton.tsx` serta menerapkannya pada katalog proyek dan papan kanban saat pemuatan data guna meniadakan Cumulative Layout Shift (CLS).
-- **Audit Aksesibilitas ARIA:** Menambahkan atribut `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, dan `aria-label` eksplisit pada modal dialog dan drawer navigasi mobile.
-
-
-
+- **Identitas Paket, Hooks, CI & Aturan Repositori:** Menyelaraskan nama paket menjadi `react-task-management` pada `package.json` dan `package-lock.json`, menetapkan `engines.node >= 22.19.0`, menambahkan skrip `setup:hooks`, `.gitattributes`, `.githooks/pre-commit`, pembaruan `.githooks/{post-merge,post-rewrite,sync-local.sh}` berbasis `git rev-parse --show-toplevel`, alur CI `.github/workflows/frontend-ci.yml`, serta `.agents/AGENTS.md`.
+- **Penyelarasan `/api/v1` & Hidrasi Sesi:** Menyesuaikan `VITE_API_BASE_URL` menjadi `http://localhost:8101/api/v1` pada `.env.example`, membuang header `Content-Type` pada payload `FormData`, menangani `401` di luar `/auth/login` serta `403` akun nonaktif (`errors.account`), menambahkan `src/utils/apiError.ts`, memperluas `src/types/{api,auth}.ts`, menambahkan `src/features/auth/hooks/useSessionHydration.ts`, dan memperbaiki `src/routes/oauth/callback.tsx` serta pesan `account_deactivated` pada `src/routes/login.tsx`.
+- **Modul Profil & Kata Sandi:** Memperluas `src/api/endpoints/auth.ts` dan `useAuthMutations.ts` untuk `PUT`/`POST` `/auth/profile` dan `PUT /auth/password`, serta memecah `AccountProfileModal.tsx` ke tiga tab aksesibel (`ProfileInfoForm.tsx`, `PasswordManagementForm.tsx` berbasis `has_local_password` *fail-closed*, dan `OAuthLinkingSection.tsx`).
+- **Modul Pengelolaan Pengguna Admin (`/admin/users`):** Membangun `src/api/endpoints/adminUsers.ts`, `useAdminUsers.ts`, `AdminUserFilters.tsx`, `AdminUserTable.tsx` (tabel desktop dan kartu seluler dengan pembatasan aksi akun sendiri), `ConfirmUserActionModal.tsx`, serta `src/routes/admin/users.tsx` lengkap dengan proteksi hidrasi sesi dan halaman `403`.
+- **Notifikasi In-App & Dekomposisi Header:** Membangun `src/api/endpoints/notifications.ts`, `useNotifications.ts` (`useInfiniteQuery` berbasis `next_cursor`), `NotificationDropdown.tsx` (lencana hingga `99+`, filter `Semua`/`Belum Dibaca`, tandai terbaca satuan/massal, navigasi internal ke proyek), serta memecah `NavbarHeader.tsx` dan `MobileNavDrawer.tsx` dari `src/routes/__root.tsx`.
+- **Aksesibilitas Keyboard, Token Semantik & Copywriting:** Menerapkan `useFocusTrap.ts` dan `useId()` pada `Modal.tsx` dan `MobileNavDrawer.tsx`, menambahkan `KeyboardSensor` dan pengumuman Bahasa Indonesia pada `KanbanBoard.tsx`, aktivasi keyboard pada `TaskCard.tsx`, penguncian tombol status terminal pada `TaskDetailModal.tsx`, migrasi token semantik pada `TaskModal.tsx` dan `ProjectModal.tsx`, `@media (prefers-reduced-motion: reduce)` di `src/index.css`, serta penyelarasan copywriting antarmuka pada `src/routes/index.tsx`.
+- **Pengujian & Dokumentasi:** Memperbarui mock MSW pada `src/test/mocks/handlers.ts` ke `/api/v1/*`, memperluas rangkaian pengujian Vitest (`AuthForms.test.tsx`, `-login.test.ts`, `AccountProfileModal.test.tsx`, `AdminUsers.test.tsx`, `NotificationDropdown.test.tsx`, `Modal.test.tsx`, `KanbanBoard.test.tsx`, `TaskCard.test.tsx`, `client.test.ts`), mengarsipkan log November 2026, serta menyusun ADR `001` sampai `003`, `KNOWN_ISSUES.md`, `GLOSSARY.md`, dan pembaruan dokumen arsitektur frontend.

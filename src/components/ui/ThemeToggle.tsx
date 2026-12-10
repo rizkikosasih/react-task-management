@@ -11,7 +11,11 @@ export function ThemeToggle() {
   ]
 
   return (
-    <div className="flex items-center rounded-lg border border-border bg-surface-subtle p-0.5">
+    <div
+      role="group"
+      aria-label="Pilihan tema tampilan"
+      className="flex items-center rounded-lg border border-border bg-surface-subtle p-0.5"
+    >
       {options.map(({ value, label, icon: Icon }) => {
         const isActive = theme === value
         return (
@@ -19,14 +23,16 @@ export function ThemeToggle() {
             key={value}
             type="button"
             onClick={() => setTheme(value)}
-            className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md transition-colors ${
+            aria-pressed={isActive}
+            aria-label={`Mode tampilan ${label}`}
+            className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               isActive
                 ? 'bg-surface text-foreground shadow-2xs font-semibold'
                 : 'text-foreground-muted hover:text-foreground'
             }`}
             title={`Mode tampilan ${label}`}
           >
-            <Icon className="w-3.5 h-3.5" />
+            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="hidden md:inline">{label}</span>
           </button>
         )

@@ -102,6 +102,7 @@ function ProjectsPage() {
               setPage(1)
             }}
             placeholder="Cari berdasarkan nama proyek..."
+            aria-label="Cari proyek berdasarkan nama"
             className="w-full pl-9 pr-4 py-2 text-sm rounded-lg border border-border bg-surface text-foreground placeholder:text-foreground-muted focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
           />
         </div>

@@ -11,6 +11,9 @@ export interface ApiMeta {
   per_page?: number
   total?: number
   has_next_page?: boolean
+  next_cursor?: string | null
+  prev_cursor?: string | null
+  unread_count?: number
 }
 
 export interface ApiErrorResponse {
